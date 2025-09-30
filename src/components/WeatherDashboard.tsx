@@ -1,25 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, AlertTriangle, Wind, Eye, Droplets } from 'lucide-react';
-import { LineChart, Line, ResponsiveContainer } from 'recharts';
+
 import { Toaster, toast } from 'sonner@2.0.3';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { useGeolocation } from '../hooks/useGeolocation';
-import { weatherService, type WeatherData, type HourlyForecast, type DailyForecast, type WeatherAlert } from '../services/weatherService';
+import { weatherService, type WeatherData, type HourlyForecast, type WeatherAlert } from '../services/weatherService';
 import { locationService, type SearchLocation } from '../services/locationService';
 import WeatherAlerts from './WeatherAlerts';
 import WeatherAnimations from './WeatherAnimations';
 import AnimatedWeatherIcon from './AnimatedWeatherIcon';
 import WeatherTransition from './WeatherTransition';
-import LocationNews from './LocationNews';
 import CompactLocationSearch from './CompactLocationSearch';
-import Enhanced24HourChart from './Enhanced24HourChart';
+import AnimatedWeatherBackground from './AnimatedWeatherBackground';
+
 
 import { motion } from 'motion/react';
 
 const WeatherDashboard = () => {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [hourlyForecast, setHourlyForecast] = useState<HourlyForecast[]>([]);
-  const [dailyForecast, setDailyForecast] = useState<DailyForecast[]>([]);
   const [weatherAlerts, setWeatherAlerts] = useState<WeatherAlert[]>([]);
   const [loading, setLoading] = useState(false);
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
@@ -33,10 +32,9 @@ const WeatherDashboard = () => {
   const fetchWeatherData = async (lat: number, lon: number, locationName?: string) => {
     setLoading(true);
     try {
-      const [current, hourly, daily, alerts] = await Promise.all([
+      const [current, hourly, alerts] = await Promise.all([
         weatherService.getCurrentWeather(lat, lon),
         weatherService.getHourlyForecast(lat, lon),
-        weatherService.getDailyForecast(lat, lon),
         weatherService.getWeatherAlerts(lat, lon),
       ]);
 
@@ -54,7 +52,6 @@ const WeatherDashboard = () => {
       }
 
       setHourlyForecast(hourly);
-      setDailyForecast(daily);
       setWeatherAlerts(alerts);
       
       if (alerts.length > 0) {
@@ -126,12 +123,7 @@ const WeatherDashboard = () => {
     return 'moderate';
   };
 
-  const getWindData = () => {
-    return hourlyForecast.slice(0, 6).map((hour, index) => ({
-      time: `${hour.hour.toString().padStart(2, '0')}:00`,
-      value: hour.windSpeed,
-    }));
-  };
+
 
   const getCurrentTime = () => {
     return new Date().toLocaleDateString('en-US', { 
@@ -309,176 +301,91 @@ const WeatherDashboard = () => {
           </motion.div>
         )}
 
-        {/* Main Content Grid */}
-        <div className="flex-1 grid grid-cols-4 gap-6">
-          {/* Left Section - Main Weather Info (2 columns) */}
-          <div className="col-span-3 space-y-6">
-            {/* Hero Weather Section */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-start gap-8"
-            >
-              <div className="flex-1">
-                <motion.h1 
-                  className="text-6xl font-light mb-3 capitalize bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent drop-shadow-2xl"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 }}
-                >
-                  {weatherData?.description || 'Loading...'}
-                </motion.h1>
-                <motion.p 
-                  className="text-xl text-white/90 mb-6 drop-shadow-lg"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  {weatherData ? weatherData.location : 'Getting weather data...'}
-                </motion.p>
-                
-                <motion.div 
-                  className="flex items-center gap-8"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <div className="text-8xl font-extralight drop-shadow-2xl bg-gradient-to-br from-white to-white/80 bg-clip-text text-transparent">
-                    {weatherData ? `${weatherData.temperature}°` : '--°'}
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-white/70">
-                      <Droplets className="w-4 h-4" />
-                      <span>Humidity: {weatherData?.humidity || '--'}%</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-white/70">
-                      <Wind className="w-4 h-4" />
-                      <span>Wind: {weatherData?.windSpeed || '--'} km/h</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-white/70">
-                      <Eye className="w-4 h-4" />
-                      <span>Visibility: {weatherData?.visibility || '--'} km</span>
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col">
+          {/* Hero Weather Section */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-start gap-8 mb-6"
+          >
+            <div className="flex-1">
+              <motion.h1 
+                className="text-6xl font-light mb-3 capitalize bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent drop-shadow-2xl"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                {weatherData?.description || 'Loading...'}
+              </motion.h1>
+              <motion.p 
+                className="text-xl text-white/90 mb-6 drop-shadow-lg"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                {weatherData ? weatherData.location : 'Getting weather data...'}
+              </motion.p>
               
-              {/* Large Weather Icon */}
-              {weatherData && (
-                <motion.div 
-                  className="flex-shrink-0"
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.5, type: "spring" }}
-                >
-                  <AnimatedWeatherIcon 
-                    condition={weatherData.condition} 
-                    size={140}
-                    temperature={weatherData.temperature}
-                    className="drop-shadow-2xl filter brightness-110"
-                  />
-                </motion.div>
-              )}
-            </motion.div>
-
-            {/* 24-Hour Temperature Chart */}
-            <div style={{ height: 90 }} />
-            {/* <Enhanced24HourChart hourlyData={hourlyForecast} /> */}
-            <div className="flex justify-start mb-4 mt-20">
-              <div className="w-3/4">
-                <Enhanced24HourChart hourlyData={hourlyForecast} />
-              </div>
-            </div>
-          </div>
-
-          {/* Right Sidebar */}
-          <div className="space-y-6">
-            {/* Wind Status */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-              className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-2xl"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-white/80 font-medium">Wind Status</span>
-                <Wind className="w-5 h-5 text-blue-400" />
-              </div>
-              <div className="text-3xl font-light mb-4">
-                {weatherData ? weatherData.windSpeed : '--'} <span className="text-base text-white/60">km/h</span>
-              </div>
-              <div className="h-20">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={getWindData()}>
-                    <Line 
-                      type="monotone" 
-                      dataKey="value" 
-                      stroke="#60a5fa" 
-                      strokeWidth={3}
-                      dot={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </motion.div>
-
-            {/* Location News */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
-              className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-2xl flex-1"
-            >
-              <h3 className="font-semibold mb-4 text-white">Location News</h3>
-              {latitude && longitude ? (
-                <LocationNews 
-                  latitude={latitude} 
-                  longitude={longitude} 
-                  location={weatherData?.location}
-                />
-              ) : (
-                <div className="text-sm text-white/60">
-                  Location access required for local news
+              <motion.div 
+                className="flex items-center gap-8"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+              >
+                <div className="text-8xl font-extralight drop-shadow-2xl bg-gradient-to-br from-white to-white/80 bg-clip-text text-transparent">
+                  {weatherData ? `${weatherData.temperature}°` : '--°'}
                 </div>
-              )}
-            </motion.div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-white/70">
+                    <Droplets className="w-4 h-4" />
+                    <span>Humidity: {weatherData?.humidity || '--'}%</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-white/70">
+                    <Wind className="w-4 h-4" />
+                    <span>Wind: {weatherData?.windSpeed || '--'} km/h</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-white/70">
+                    <Eye className="w-4 h-4" />
+                    <span>Visibility: {weatherData?.visibility || '--'} km</span>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+            
+            {/* Large Weather Icon */}
+            {weatherData && (
+              <motion.div 
+                className="flex-shrink-0"
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.5, type: "spring" }}
+              >
+                <AnimatedWeatherIcon 
+                  condition={weatherData.condition} 
+                  size={140}
+                  temperature={weatherData.temperature}
+                  className="drop-shadow-2xl filter brightness-110"
+                />
+              </motion.div>
+            )}
+          </motion.div>
 
-            {/* 7-Day Forecast */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.5 }}
-              className="max-h-[60vh] overflow-y-auto bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-2xl"
-              style={{ maxHeight: 400, overflowY: 'auto' }}
-            >
-              <h3 className="font-semibold mb-4 text-white">7-Day Forecast</h3>
-              <div className="space-y-3">
-                {dailyForecast.slice(0, 7).map((day, index) => (
-                  <motion.div 
-                    key={day.day}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.6 + index * 0.1 }}
-                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-white/10 transition-all duration-200"
-                  >
-                    <div className="flex items-center gap-3">
-                      <AnimatedWeatherIcon 
-                        condition={day.condition} 
-                        size={24}
-                        temperature={day.temp}
-                      />
-                      <span className="text-sm font-medium text-white/90 w-10">{day.day}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <span className="text-white font-medium">{day.temp}°</span>
-                      <span className="text-white/50">{day.tempMin}°</span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
+          {/* Lottie Weather Animation Area */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="flex-1 min-h-[400px] rounded-2xl overflow-hidden border border-white/20 shadow-2xl"
+          >
+            {weatherData && (
+              <AnimatedWeatherBackground 
+                weatherData={weatherData}
+                className="w-full h-full"
+              />
+            )}
+          </motion.div>
         </div>
       </div>
     </div>
