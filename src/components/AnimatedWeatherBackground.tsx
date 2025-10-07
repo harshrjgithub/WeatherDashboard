@@ -30,14 +30,14 @@ const AnimatedWeatherBackground: React.FC<AnimatedWeatherBackgroundProps> = ({
       // TODO: Replace with actual thunder animation JSON URL
       // You provided: https://lottiefiles.com/free-animation/thunder-day-tRvktpV2MQ
       // Need the direct JSON URL for this animation
-      return 'https://lottie.host/5840147f-37a2-4a78-b005-49a715a6e00e/NVwwHALA5S.json'; // Using rain as fallback for now
+      return 'https://lottie.host/d6fb38f2-5734-4c52-9139-add479402063/P8nvevqEQm.json'; // Using rain as fallback for now
     }
     
     // Rain animation - for any rain condition regardless of temperature
     if (lowerCondition.includes('rain') || lowerCondition.includes('drizzle')) {
       // TODO: You provided https://lottiefiles.com/free-animation/rain-sZ8vZYKKF2
       // But I'm using the working JSON URL you provided earlier
-      return 'https://lottie.host/5840147f-37a2-4a78-b005-49a715a6e00e/NVwwHALA5S.json';
+      return 'https://lottie.host/05492c04-ca40-4068-8df5-b5e9be82d9ba/5xnYKI5FPD.json';
     }
     
     // Sunny animation - for sunny conditions between 20-30 degrees and not cloudy/rainy
@@ -49,8 +49,14 @@ const AnimatedWeatherBackground: React.FC<AnimatedWeatherBackgroundProps> = ({
     
     // Default sunny animation for other clear conditions
     if (lowerCondition.includes('clear') || lowerCondition.includes('sunny')) {
-      return 'https://lottie.host/202cb849-c2e5-458e-9bb3-f01ec7d76487/MsS9fH1lLh.json';
+      return 'https://lottie.host/d00df128-4d4d-47ff-b228-9ce4b9f43704/Z4ukyEmA22.json';
     }
+
+     // Snow conditions
+  if ((lowerCondition.includes('snow') || lowerCondition.includes('sleet') || lowerCondition.includes('flurries'))||
+        temperature >= 0 && temperature <= 10 ) {
+    return 'https://lottie.host/c4c9c1d7-0449-40e5-87bb-56cd4484e71d/BmvvahxYOx.json';
+  }
     
     // Default to sunny animation for other conditions (clouds, etc.)
     return 'https://lottie.host/202cb849-c2e5-458e-9bb3-f01ec7d76487/MsS9fH1lLh.json';
